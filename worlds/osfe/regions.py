@@ -22,7 +22,7 @@ def create_regions_and_locations(world: "OSFEWorld"):
         for boss in SpareableBoss:
             if boss.value in kit.value.name:
                 continue
-            matches = [l for l in locations if boss.value in l]
+            matches = [l for l in locations if boss.value in l and "Terrable" not in l]
             for loc_str in matches:
                 region.add_locations({loc_str: location_str_to_id[loc_str]})
                 locations.remove(loc_str)
@@ -56,17 +56,17 @@ def create_regions_and_locations(world: "OSFEWorld"):
             prev.connect(gate, f"{prev.name} to {gate.name}")
         if world.options.genocide_wins.value > 0:
             eden = Region(f"[{kit.value.name}] Eden (genocide)", world.player, world.multiworld)
-            serif = Region(f"[{kit.value.name}] Serif", world.player, world.multiworld)
-            # For when real logic gets added, assume you need to be strong enough to beat the game to kill shopkeep
+            # For when real logic gets added, assume you need to be strong enough to reach eden to kill shopkeep
             shopkeep_kill = Region(f"[{kit.value.name}] Kill Shopkeeper", world.player, world.multiworld)
-            world.multiworld.regions += [eden, serif, shopkeep_kill]
+            serif = Region(f"[{kit.value.name}] Serif", world.player, world.multiworld)
+            world.multiworld.regions += [eden, shopkeep_kill, serif]
             _add_locations_by_pattern("Eden", eden)
+            _add_locations_by_pattern("Shopkeeper", shopkeep_kill)
             _add_locations_by_pattern("Serif", serif)
             serif.add_event(f"[{kit.value.name}] Genocide Victory", "Genocide Victory", location_type=OSFELocation, item_type=OSFEItem)
-            _add_locations_by_pattern("Shopkeeper", shopkeep_kill)
             prev.connect(eden, f"{prev.name} to {eden.name}")
-            eden.connect(serif, f"{eden.name} to {serif.name}")
-            shopkeep_kill.connect(serif, f"{serif.name} to {shopkeep_kill.name}")
+            eden.connect(shopkeep_kill, f"{eden.name} to {shopkeep_kill.name}")
+            shopkeep_kill.connect(serif, f"{shopkeep_kill.name} to {serif.name}")
         # Pacifist and Neutral victories are always in logic, genocide is only expected if enabled in options
         if world.options.character_wins.value > 0 and world.options.pacifist_wins.value == 0:
             prev.add_event(f"[{kit.value.name}] Pacifist Victory", "Pacifist Victory", location_type=OSFELocation, item_type=OSFEItem)
