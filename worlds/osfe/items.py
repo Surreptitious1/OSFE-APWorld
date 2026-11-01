@@ -44,7 +44,20 @@ def _propagate_item_table() -> tuple[dict[str, int], dict[str, ItemData]]:
         _append_item(f"Artifact Unlock: {artifact.value.name}", ItemClassification.useful)
     for art_rarity in ArtifactRarities:
         _append_item(f"Artifact Rarity Unlock: {art_rarity.name}", ItemClassification.progression if art_rarity.name == "Basic" else ItemClassification.useful)
-    _append_item("Filler", ItemClassification.filler) # TODO: better filler
+
+    _append_item("Mana Shard", ItemClassification.filler | ItemClassification.useful) # Fractional Mana Gem
+    _append_item("Mana Thread", ItemClassification.filler | ItemClassification.useful) # Fractional Mana Vein
+
+    _append_item("Bonus Max Health", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Atk Up", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Spell Power Up", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Defense Up", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Shuffle Speed Boost", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Bonus Loot Luck", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Starting Upgrader", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Starting Remover", ItemClassification.filler | ItemClassification.useful)
+    _append_item("Bonus Starting Sera", ItemClassification.filler)
+    _append_item("5 Sera", ItemClassification.filler)
 
     return _item_str_to_id, _item_str_to_data
 
@@ -123,7 +136,6 @@ def create_all_items(world: "OSFEWorld") -> None:
     if len(items) > item_slots:
         raise OptionError(f"YAML config generates more items ({len(items)}) than locations ({item_slots}). Either enable more characters or generate fewer items.")
 
-    # TODO: useful filler
     filler_slots = item_slots - len(items)
     items += [world.create_item(world.get_filler_item_name()) for _ in range(filler_slots)]
 
@@ -132,7 +144,26 @@ def create_all_items(world: "OSFEWorld") -> None:
 def create_item(world: "OSFEWorld", name: str) -> OSFEItem:
     return OSFEItem(name, item_str_to_data[name].classification, item_str_to_id[name], world.player)
 
+
+useful_filler: list[str] = [
+    *["Bonus Max Health" for _ in range(20)], # 20 hp per, up to 400 bonus
+    *["Mana Shard" for _ in range(5 * 5)], # 5 shards = 1 gem
+    *["Mana Thread" for _ in range(5 * 5)], # 5 threads = 1 vein
+    *["Atk Up" for _ in range(3)], # Numbers for this are tough to decide with how strong more atk makes Saffron's weapon
+    *["Spell Power Up" for _ in range(5)],
+    *["Defense Up" for _ in range(5)],
+    *["Shuffle Speed Boost" for _ in range(5)], # Subtracts 0.2s per boost, so up to 1s discount
+    *["Bonus Loot Luck" for _ in range(50)],
+    *["Bonus Starting Sera" for _ in range(20)],
+    *["Starting Upgrader" for _ in range(5)],
+    *["Starting Remover" for _ in range(3)],
+]
+
 def get_filler(world: "OSFEWorld") -> str:
-    return "Filler"
+    if len(useful_filler) > 0:
+        pick = world.random.choice(useful_filler)
+        useful_filler.remove(pick)
+        return pick
+    return "5 Sera"
 
 item_str_to_id, item_str_to_data = _propagate_item_table()
