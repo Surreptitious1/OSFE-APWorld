@@ -159,11 +159,16 @@ useful_filler: list[str] = [
     *["Starting Remover" for _ in range(3)],
 ]
 
+# per-slot copy of the list of useful filler
+slot_filler: dict[int, list[str]] = {}
 def get_filler(world: "OSFEWorld") -> str:
-    if len(useful_filler) > 0:
-        pick = world.random.choice(useful_filler)
-        useful_filler.remove(pick)
-        return pick
-    return "5 Sera"
+   if world.player not in slot_filler.keys():
+       slot_filler[world.player] = useful_filler.copy()
+
+   if len(slot_filler[world.player]) > 0:
+       pick = world.random.choice(slot_filler[world.player])
+       slot_filler[world.player].remove(pick)
+       return pick
+   return "5 Sera"
 
 item_str_to_id, item_str_to_data = _propagate_item_table()

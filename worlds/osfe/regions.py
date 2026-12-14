@@ -27,10 +27,11 @@ def create_regions_and_locations(world: "OSFEWorld"):
                 region.add_locations({loc_str: location_str_to_id[loc_str]})
                 locations.remove(loc_str)
 
-    world.multiworld.regions += [Region(world.origin_region_name, world.player, world.multiworld)]
+    origin = Region(world.origin_region_name, world.player, world.multiworld)
+    world.multiworld.regions.append(origin)
     for kit in world.characters:
-        prev: Region = world.get_region(world.origin_region_name)
-        locations = location_str_by_hero[kit]
+        prev: Region = origin
+        locations = location_str_by_hero[kit].copy()
         worlds = WORLDS_PER_RUN if kit.value.name != "Shopkeeper" else WORLDS_PER_RUN + 1
         for world_no in range(1, worlds + 1):
             region_zones = Region(f"[{kit.value.name}] World {world_no} Zones", world.player, world.multiworld)
